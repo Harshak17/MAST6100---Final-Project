@@ -1,0 +1,37 @@
+---
+title: "Final Project - Data Processing"
+output: html_notebook
+---
+
+
+```{r}
+books <- read.csv("book_bestsellers.csv", header = T) # Importing the data set as "books"
+
+names(books) # checking variable names
+```
+
+
+```{r}
+dim(books) # retrieving data set dimensions
+```
+
+
+```{r}
+sum(is.na(books)) # checking to see if any values in the data set are null
+```
+
+
+```{r}
+str(books) # data types
+```
+
+
+```{r}
+summary(books) #overview of data set with types
+```
+```{r}
+sum(duplicated(books)) #check and count of duplicate rows
+
+```
+
+
