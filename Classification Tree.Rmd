@@ -1,0 +1,180 @@
+---
+title: "Final Project - Classification Tree"
+output: html_notebook
+---
+```{r}
+library(tree)
+library(ISLR)
+```
+
+
+```{r}
+books <- read.csv("book_bestsellers.csv", header = T) # Importing the data set as "books"
+books$bestseller <- factor(books$bestseller)
+
+names(books) # variable names
+```
+
+```{r}
+tree.books = tree(bestseller~.-copies_sold_k-avg_rating-goodreads_ratings_k,books)
+summary(tree.books)
+```
+```{r}
+plot(tree.books)
+text(tree.books,pretty=1)
+```
+```{r}
+tree.books
+
+```
+```{r}
+
+books$bestseller <- factor(books$bestseller)
+
+set.seed(2)
+
+train <- sample(1:nrow(books), 200)
+
+books.test <- books[-train, ]
+
+tree.books <- tree(
+  bestseller ~ . - copies_sold_k - avg_rating - goodreads_ratings_k,
+  data = books,
+  subset = train
+)
+
+tree.pred <- predict(tree.books,
+                     books.test,
+                     type = "class")
+
+table(tree.pred, books.test$bestseller)
+
+mean(tree.pred == books.test$bestseller)
+
+set.seed(3)
+
+cv.books <- cv.tree(
+  tree.books,
+  FUN = prune.misclass
+)
+
+cv.books
+```
+```{r}
+plot(tree.books)
+text(tree.books,pretty=1)
+```
+```{r}
+par(mfrow=c(1,2))
+plot(cv.books$size,cv.books$dev,type="b")
+plot(cv.books$k,cv.books$dev,type="b")
+```
+```{r}
+prune.books=prune.misclass(tree.books,best=9)
+
+plot(prune.books)
+text(prune.books,pretty=0)
+```
+```{r}
+prunetree.pred <- predict(prune.books,
+                     books.test,
+                     type = "class")
+
+table(prunetree.pred, books.test$bestseller)
+
+mean(prunetree.pred == books.test$bestseller)
+```
+```{r}
+library(randomForest)
+
+books$bestseller <- factor(books$bestseller)
+
+set.seed(1)
+rf.books=randomForest(bestseller~.- copies_sold_k - avg_rating - goodreads_ratings_k,data=books,subset=train,importance=TRUE)
+yhat.rf = predict(rf.books,newdata=books[-train,])
+table(yhat.rf, books.test$bestseller)
+mean(yhat.rf == books.test$bestseller)
+
+```
+```{r}
+importance(rf.books)
+```
+```{r}
+varImpPlot(rf.books)
+```
+```{r}
+rf.prob <- predict(
+  rf.books,
+  newdata = books.test,
+  type = "prob"
+)
+```
+```{r}
+boxplot(
+  rf.prob[, "1"] ~ books.test$bestseller,
+  xlab = "Actual Bestseller",
+  ylab = "Predicted Probability",
+  main = "Random Forest Probabilities by Class"
+)
+```
+```{r}
+plot(
+  density(rf.prob[books.test$bestseller == 0, "1"]),
+  col = "red",
+  lwd = 2,
+  main = "Predicted Probabilities",
+  xlab = "P(Bestseller)"
+)
+
+lines(
+  density(rf.prob[books.test$bestseller == 1, "1"]),
+  col = "blue",
+  lwd = 2
+)
+
+legend(
+  "topright",
+  legend = c("Not Bestseller", "Bestseller"),
+  col = c("red", "blue"),
+  lwd = 2
+)
+```
+```{r}
+library(pROC)
+
+roc.rf <- roc(
+  books.test$bestseller,
+  rf.prob[, "1"]
+)
+
+plot(roc.rf)
+auc(roc.rf)
+```
+```{r}
+pred_class <- factor(
+  ifelse(rf.prob[, "1"] > 0.3, 1, 0),
+  levels = levels(books$bestseller)
+)
+table(pred_class, books.test$bestseller)
+```
+
+```{r}
+mean(pred_class == books.test$bestseller)
+```
+
+```{r}
+for(thresh in c(0.3, 0.35,0.4,0.45, 0.5, 0.55,0.6)) {
+
+  pred <- factor(
+    ifelse(rf.prob[, "1"] > thresh, 1, 0),
+    levels = levels(books$bestseller)
+  )
+
+  acc <- mean(pred == books.test$bestseller)
+
+  cat("Threshold =", thresh,
+      " Accuracy =", round(acc, 6), "\n")
+}
+```
+
+
