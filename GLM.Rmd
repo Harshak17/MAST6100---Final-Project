@@ -1,0 +1,45 @@
+---
+title: "Final Project - GLM"
+output: html_notebook
+---
+
+```{r}
+library(MASS)
+library(hnp)
+```
+
+```{r}
+books <- read.csv("book_bestsellers.csv", header = T) # Importing the data set as "books"
+
+names(books) # variable names
+```
+```{r}
+numeric_books = books[sapply(books, is.numeric)]
+numeric_books$copies_sold_k <- NULL # remove copies sold as that is what classifies an item as being a best seller, the amount of copies sold. want to look at other factors
+```
+
+```{r}
+model <- glm(
+  bestseller ~ .,
+  family = binomial,
+  data = numeric_books
+)
+#full logistic model with all factors
+summary(model) # summary of the model
+exp(coef(model)) # odds values
+```
+```{r}
+step_model <- step(model) # performs step based selection to reduce the number variables included in the model till it finds the optimum.
+```
+```{r}
+best_model <- stepAIC(model, direction = "both", trace = FALSE, family = binomial) # performs step based selection to reduce the number variables included in the model till it finds the optimum.
+best_model
+```
+
+```{r}
+exp(coef(best_model)) # odds values
+```
+```{r}
+hnp(best_model)
+```
+
