@@ -6,6 +6,7 @@ output: html_notebook
 ```{r}
 library(MASS)
 library(hnp)
+library(caret)
 ```
 
 ```{r}
@@ -16,6 +17,21 @@ names(books) # variable names
 ```{r}
 numeric_books = books[sapply(books, is.numeric)]
 numeric_books$copies_sold_k <- NULL # remove copies sold as that is what classifies an item as being a best seller, the amount of copies sold. want to look at other factors
+numeric_books$goodreads_ratings_k <- NULL
+numeric_books$avg_rating <- NULL # removed as they are post sales outcomes
+```
+
+```{r}
+par(mfrow = c(1, 2))
+
+for (var in names(numeric_books)[names(numeric_books) != "bestseller"]) {
+  boxplot(
+    numeric_books[[var]] ~ numeric_books$bestseller,
+    main = var,
+    xlab = "Bestseller",
+    ylab = var
+  )
+}
 ```
 
 ```{r}
@@ -42,4 +58,141 @@ exp(coef(best_model)) # odds values
 ```{r}
 hnp(best_model)
 ```
+```{r}
+summary(best_model)
+```
+```{r}
+set.seed(3)
+x = model.matrix(bestseller ~ ., numeric_books)[, -1] # creates a model with all factors
+y = numeric_books$bestseller # stores the response variables for the model
 
+# splits data into testing and training data
+train = sample(1:nrow(x), 0.8 * nrow(x)) 
+test = setdiff(1:nrow(x), train)
+y.test = y[test]
+
+#creates a gird of possible penalty values for our ridge and LASSO regression
+grid = 10^seq(10, -2, length = 100)
+```
+RIDGE REGRESSION
+```{r}
+# Fit ridge on training data
+ridge.mod = glmnet(x[train, ], y[train], alpha = 0, lambda = grid , family = "binomial")
+
+# Find optimal lambda using cross-validation
+set.seed(3)
+cv.ridge = cv.glmnet(x[train, ], y[train], alpha = 0, family = "binomial")
+bestlam.ridge = cv.ridge$lambda.min
+
+# Predict and calculate Accuracy
+ridge.pred = predict(ridge.mod, s = bestlam.ridge, newx = x[test, ])
+ridge.prob = predict(ridge.mod, s = bestlam.ridge, newx = x[test, ], type = "response")
+ridge.class = ifelse(ridge.prob > 0.5, 1, 0)
+
+# Calculate Accuracy
+ridge_accuracy = mean(ridge.class == y.test)
+
+# Tests ridge on all x and y
+out.ridge = glmnet(x, y, alpha = 0, lambda = grid)
+ridge.coef = predict(out.ridge, type = "coefficients", s = bestlam.ridge)
+
+bestlam.ridge # best lambda of ridge regression
+
+exp(as.matrix(ridge.coef)) # odds values
+
+```
+LASSO REGRESSION
+```{r}
+# Fit LASSO on training data
+lasso.mod = glmnet(x[train, ], y[train], alpha = 1, lambda = grid, family = "binomial")
+
+# Find optimal lambda using cross-validation
+set.seed(3)
+cv.lasso = cv.glmnet(x[train, ], y[train], alpha = 1, family = "binomial")
+bestlam.lasso = cv.lasso$lambda.min
+
+# Predict and calculate Test MSE
+lasso.pred = predict(lasso.mod, s = bestlam.lasso, newx = x[test, ])
+lasso.prob = predict(lasso.mod, s = bestlam.lasso, newx = x[test, ], type = "response")
+lasso.class = ifelse(lasso.prob > 0.5, 1, 0)
+
+# Calculate Accuracy
+lasso_accuracy = mean(lasso.class == y.test)
+
+# Extract coefficients using the best lambda
+out.lasso = glmnet(x, y, alpha = 1, lambda = grid)
+lasso.coef = predict(out.lasso, type = "coefficients", s = bestlam.lasso)
+bestlam.lasso #best lambda values
+lasso.coef #log odds values
+exp(as.matrix(lasso.coef)) # odds values
+```
+```{r}
+# prints the MSE in a table for LASSO and Ridge
+data.frame(
+  Model = c("Ridge", "LASSO"),
+  Test_Accuracy = c(ridge_accuracy, lasso_accuracy)
+)
+```
+```{r}
+set.seed(1)
+
+#LASSO Coefficient Paths
+Ridge.mod = glmnet(x[train, ], y[train], alpha = 0, lambda = grid, family = "binomial")
+plot(Ridge.mod, xvar = "lambda", label = TRUE)
+legend("topleft", 
+       legend = colnames(x),         
+       col = 1:ncol(x),              
+       lty = 1,                      
+       cex = 0.5,                    
+       bg = "white")
+
+#Ridge Cross-Validation Plot
+cv.ridge = cv.glmnet(x[train, ], y[train], alpha = 0, family = "binomial")
+plot(cv.ridge)
+bestlam.ridge = cv.ridge$lambda.min
+
+#LASSO Coefficient Paths
+lasso.mod = glmnet(x[train, ], y[train], alpha = 1, lambda = grid, family = "binomial")
+plot(lasso.mod, xvar = "lambda", label = TRUE)
+legend("topleft", 
+       legend = colnames(x),         
+       col = 1:ncol(x),              
+       lty = 1,                      
+       cex = 0.5,                    
+       bg = "white")
+
+#LASSO Cross-Validation Plot
+set.seed(1)
+cv.lasso = cv.glmnet(x[train, ], y[train], alpha = 1, family = "binomial")
+plot(cv.lasso)
+bestlam.lasso = cv.lasso$lambda.min
+```
+Best Model
+```{r}
+set.seed(123)
+
+# Splitting data into training and testing
+train_idx  <- sample(seq_len(nrow(numeric_books)), size = 0.8 * nrow(numeric_books))
+train_data <- numeric_books[train_idx, ]
+test_data  <- numeric_books[-train_idx, ]
+
+# Fit the chosen model on training data
+train_model <- glm(formula(best_model), data = train_data, family = binomial)
+
+# Training accuracy
+train_prob <- predict(train_model, type = "response")
+train_pred <- ifelse(train_prob > 0.5, 1, 0)
+train_actual <- as.numeric(as.character(train_data$bestseller))
+mean(train_pred == train_actual)
+```
+```{r}
+# Predict probabilities on unseen test set
+pred_prob  <- predict(train_model, newdata = test_data, type = "response")
+pred_class <- ifelse(pred_prob > 0.5, 1, 0)
+
+# Evaluate classification metrics
+confusionMatrix(
+  data = factor(pred_class, levels = c(0, 1)),
+  reference = factor(test_data$bestseller, levels = c(0, 1))
+)
+```
