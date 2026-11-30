@@ -1,0 +1,57 @@
+---
+title: "Hierachical clustering - Centroid Linkage"
+output: html_notebook
+---
+```{r}
+original_books <- read.csv("book_bestsellers.csv", header = T) # importing the dataset as books
+```
+
+```{r}
+# Remove identifiers, categorical variables and outcome variables,
+# leaving only numerical predictor variables for clustering
+books <- subset(original_books, select = -c(book_id,title,genre,publisher_type,format,copies_sold_k,goodreads_ratings_k, avg_rating,bestseller))
+
+books<- scale(books)
+```
+
+
+```{r}
+# Apply centroid  linkage hierarchical clustering
+
+hc.ward = hclust(dist(books), method = "ward.D")
+```
+
+
+```{r}
+# Plot the hierarchical clustering dendrogram
+plot(hc.ward,,main="Ward.D Linkage ", xlab="", sub="" )
+```
+
+```{r}
+# Select a random sample of 30 observations to produce a clearer dendrogram
+set.seed(100)
+sample_data <- books[sample(nrow(books),30),]
+# Apply complete linkage clustering to the sample and plot the dendrogram
+sample_hc.ward = hclust(dist(sample_data), method = "ward.D")
+plot(sample_hc.ward,,main="ward.D Linkage ", xlab="", sub="" )
+```
+
+
+```{r}
+# Divide the hierarchical clustering into two clusters
+hc.clusters.ward <- cutree(hc.ward, k = 2)
+# Compare cluster membership with the actual bestseller labels
+table(hc.clusters.ward, original_books$bestseller)
+```
+
+
+
+```{r}
+# Calculate the percentage of bestsellers and non-bestsellers within each cluster
+prop.table(
+  table(hc.clusters.ward, original_books$bestseller),
+  margin = 1
+) * 100
+```
+
+
