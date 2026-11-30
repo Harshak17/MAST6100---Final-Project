@@ -1,5 +1,5 @@
 ---
-title: "Hierachical clustering - Complete Linkage"
+title: "Hierachical clustering - Average Linkage"
 output: html_notebook
 ---
 ```{r}
