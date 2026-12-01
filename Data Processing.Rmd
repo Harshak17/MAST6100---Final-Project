@@ -9,18 +9,12 @@ books <- read.csv("book_bestsellers.csv", header = T) # Importing the data set a
 
 names(books) # checking variable names
 ```
-
-
 ```{r}
 dim(books) # retrieving data set dimensions
 ```
-
-
 ```{r}
 sum(is.na(books)) # checking to see if any values in the data set are null
 ```
-
-
 ```{r}
 str(books) # data types
 ```
@@ -33,5 +27,61 @@ summary(books) #overview of data set with types
 sum(duplicated(books)) #check and count of duplicate rows
 
 ```
+```{r}
+cat_vars <- names(books)[sapply(books, is.character)]
+
+for(var in cat_vars){
+
+  if(var != "title" & var != "book_id"){
+
+    tab <- table(books[[var]], books$bestseller)
+    totals <- rowSums(tab)
+    tab_sorted <- tab[order(totals, decreasing = TRUE), ]
+
+    barplot(
+      t(tab_sorted),
+      beside = FALSE,
+      main = var,
+      col = c("gold","darkred"),
+      legend.text = c("Not Bestseller", "Bestseller"),
+      las = 2,
+      cex.names = 0.7,
+      ylim = c(0, max(colSums(t(tab_sorted))) * 1.2)
+    )
+  }
+}
+```
+```{r}
+
+cat_vars <- names(books)[sapply(books, is.character)]
+
+for(var in cat_vars){
+
+  if(var != "title" & var != "book_id"){
+
+    tab <- prop.table(table(books[[var]], books$bestseller),margin = 1)
+    
+    barplot(
+      t(tab),
+      beside = FALSE,
+      col = c("gold", "firebrick"),
+      main = var,
+      legend.text = FALSE,
+      las = 2,
+      cex.names = 0.7
+    )
+    legend(
+      "bottomright",
+        inset = c(0.05, 0.05),
+      legend = c("Not Bestseller", "Bestseller"),
+      fill = c("gold", "firebrick"),
+      bty = "y"
+    )
+  }
+}
+
+
+```
+
 
 
