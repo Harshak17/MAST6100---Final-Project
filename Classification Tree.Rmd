@@ -103,6 +103,25 @@ importance(rf.books)
 varImpPlot(rf.books)
 ```
 ```{r}
+par(
+  #mar = c(1, 12, 1, 2),
+  cex.main = 1.5,
+  cex.lab = 0.9,
+  cex.axis = 0.8
+)
+
+varImpPlot(
+  rf.books,
+  main = "",
+  cex = 0.7
+)
+title(
+  main = "Random Forest Variable Importance",
+  line = 1
+)
+```
+
+```{r}
 rf.prob <- predict(
   rf.books,
   newdata = books.test,
