@@ -20,20 +20,20 @@ tree.books = tree(bestseller~.-copies_sold_k-avg_rating-goodreads_ratings_k,book
 summary(tree.books)
 ```
 ```{r}
-plot(tree.books)
+plot(tree.books, type = "proportional")
 text(tree.books,pretty=1)
 ```
 ```{r}
 tree.books
-
 ```
+
 ```{r}
 
 books$bestseller <- factor(books$bestseller)
 
 set.seed(2)
 
-train <- sample(1:nrow(books), 200)
+train <- sample(1:nrow(books), 6400)
 
 books.test <- books[-train, ]
 
@@ -61,8 +61,8 @@ cv.books <- cv.tree(
 cv.books
 ```
 ```{r}
-plot(tree.books)
-text(tree.books,pretty=1)
+plot(tree.books, type = "uniform")
+text(tree.books, pretty = 0, cex = 0.8)
 ```
 ```{r}
 par(mfrow=c(1,2))
@@ -70,9 +70,9 @@ plot(cv.books$size,cv.books$dev,type="b")
 plot(cv.books$k,cv.books$dev,type="b")
 ```
 ```{r}
-prune.books=prune.misclass(tree.books,best=9)
+prune.books=prune.misclass(tree.books,best=5)
 
-plot(prune.books)
+plot(prune.books, type = "uniform")
 text(prune.books,pretty=0)
 ```
 ```{r}
