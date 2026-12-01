@@ -7,6 +7,7 @@ output: html_notebook
 library(MASS)
 library(hnp)
 library(caret)
+library(glmnet)
 ```
 
 ```{r}
@@ -24,13 +25,26 @@ numeric_books$avg_rating <- NULL # removed as they are post sales outcomes
 ```{r}
 par(mfrow = c(1, 2))
 
+cols <- c(
+  "lightyellow","khaki","lightgoldenrod1","gold",
+  "sandybrown","darkorange","coral","tomato",
+  "indianred","red3","firebrick","darkred"
+)
+cols <- colorRampPalette(c("gold","tomato", "darkred"))(6)
+
+i <- 1
+
 for (var in names(numeric_books)[names(numeric_books) != "bestseller"]) {
+
   boxplot(
     numeric_books[[var]] ~ numeric_books$bestseller,
     main = var,
     xlab = "Bestseller",
-    ylab = var
+    ylab = var,
+    col = cols[i]
   )
+  i <- i + 1
+  if(i==7) i<-1
 }
 ```
 
@@ -57,6 +71,7 @@ exp(coef(best_model)) # odds values
 ```
 ```{r}
 hnp(best_model)
+
 ```
 ```{r}
 summary(best_model)
@@ -186,7 +201,7 @@ train_actual <- as.numeric(as.character(train_data$bestseller))
 mean(train_pred == train_actual)
 ```
 ```{r}
-# Predict probabilities on unseen test set
+# Predict probabilities on unseen test set (test accuracy)
 pred_prob  <- predict(train_model, newdata = test_data, type = "response")
 pred_class <- ifelse(pred_prob > 0.5, 1, 0)
 
