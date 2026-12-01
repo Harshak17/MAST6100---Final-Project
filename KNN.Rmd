@@ -1,0 +1,71 @@
+---
+title: "Final Project - KNN"
+output: html_notebook
+---
+```{r}
+library(class)
+```
+
+
+```{r}
+books <- read.csv("book_bestsellers.csv", header = T) # Importing the data set as "books"
+
+names(books) # variable names
+```
+```{r}
+books_num <- books[, sapply(books, is.numeric)]
+sum(is.na(books_num))
+
+books_num <- subset(books_num, select = -copies_sold_k-avg_rating-goodreads_ratings_k)
+```
+
+```{r}
+x = model.matrix(bestseller ~ ., books_num)[, -1] # creates a model with all factors
+y = books_num$bestseller # stores the response variables for the model
+y <- as.factor(y)
+
+# splits data into testing and training data
+train = sample(1:nrow(x), 0.8 * nrow(x)) 
+test = setdiff(1:nrow(x), train)
+x.train <- x[train, ]
+x.test  <- x[-train, ]
+
+y.train <- y[train]
+y.test  <- y[-train]
+
+x.train <- scale(x.train)
+
+x.test <- scale(x.test,
+                center = attr(x.train,"scaled:center"),
+                scale = attr(x.train,"scaled:scale"))
+```
+```{r}
+knn.pred=knn(x.train,x.test,y.train,k=1)
+table(Predicted = knn.pred,
+      Actual = y.test)
+mean(knn.pred == y.test)
+```
+```{r}
+knn.pred=knn(x.train,x.test,y.train,k=3)
+table(Predicted = knn.pred,
+      Actual = y.test)
+mean(knn.pred == y.test)
+```
+```{r}
+knn.pred=knn(x.train,x.test,y.train,k=5)
+table(Predicted = knn.pred,
+      Actual = y.test)
+mean(knn.pred == y.test)
+```
+```{r}
+knn.pred=knn(x.train,x.test,y.train,k=7)
+table(Predicted = knn.pred,
+      Actual = y.test)
+mean(knn.pred == y.test)
+```
+```{r}
+knn.pred=knn(x.train,x.test,y.train,k=9)
+table(Predicted = knn.pred,
+      Actual = y.test)
+mean(knn.pred == y.test)
+```

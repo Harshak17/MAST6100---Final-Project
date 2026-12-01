@@ -1,0 +1,47 @@
+---
+title: "Final Project - K-Means"
+output: html_notebook
+---
+
+```{r}
+books <- read.csv("book_bestsellers.csv", header = T) # Importing the data set as "books"
+
+names(books) # variable names
+```
+```{r}
+books_num <- books[, sapply(books, is.numeric)]
+sum(is.na(books_num))
+
+books_x <- subset(books_num, select = -bestseller-copies_sold_k-avg_rating-goodreads_ratings_k)
+
+set.seed(1)
+km.out <- kmeans(scale(books_x), centers = 2, nstart = 20)
+```
+
+```{r}
+km.out
+```
+```{r}
+table(km.out$cluster, books$bestseller)
+```
+
+```{r}
+set.seed(2)
+km.out <- kmeans(scale(books_x), centers = 2, nstart = 20)
+table(km.out$cluster, books$bestseller)
+```
+```{r}
+set.seed(3)
+km.out <- kmeans(scale(books_x), centers = 2, nstart = 20)
+table(km.out$cluster, books$bestseller)
+```
+```{r}
+set.seed(4)
+km.out <- kmeans(scale(books_x), centers = 2, nstart = 20)
+table(km.out$cluster, books$bestseller)
+```
+```{r}
+set.seed(5)
+km.out <- kmeans(scale(books_x), centers = 2, nstart = 20)
+table(km.out$cluster, books$bestseller)
+```
