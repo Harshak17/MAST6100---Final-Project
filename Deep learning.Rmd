@@ -1,0 +1,163 @@
+---
+title: "Deep Learning"
+output: html_notebook
+---
+
+
+```{r}
+original_books <- read.csv("book_bestsellers.csv", header = T) # importing the dataset as books
+```
+
+```{r}
+# Remove identifiers, categorical variables and outcome variables,
+# leaving only numerical predictor variables for clustering
+books <- subset(original_books, select = -c(book_id,title,genre,copies_sold_k,goodreads_ratings_k, avg_rating))
+
+```
+
+
+
+```{r}
+#A Single Layer Network
+library (ISLR2)
+n <- nrow (books)
+set.seed (13)
+ntest <- trunc (n / 3)
+testid <- sample (1:n, ntest)
+```
+
+```{r}
+lfit <- lm(bestseller ~ ., data = books[-testid, ])
+lpred <- predict(lfit, books[testid, ])
+with(books[testid, ], mean(abs(lpred - bestseller)))
+```
+```{r}
+x <- scale ( model.matrix (bestseller ~ . - 1, data = books))
+y <- books$bestseller
+```
+
+```{r}
+library (glmnet)
+cvfit <- cv.glmnet (x[-testid , ], y[-testid],family = "binomial",type.measure = "class")
+cpred <- predict (cvfit , x[testid , ], s = "lambda.min")
+mean ( abs (y[testid] - cpred))
+```
+
+```{r}
+library (keras3)
+modnn <- keras_model_sequential () %>%
+  layer_dense (units = 50, activation = "relu",
+  input_shape = ncol (x)) %>%
+  layer_dropout (rate = 0.4) %>%layer_dense( units = 1, activation = "sigmoid")
+```
+
+```{r}
+summary(modnn)
+```
+
+```{r}
+x <- model.matrix (bestseller~ . - 1, data = books) %>% scale ()
+             
+```
+
+
+```{r}
+modnn %>% compile (loss = "binary_crossentropy",optimizer = optimizer_rmsprop(),
+metrics = list ("accuracy")
+)
+
+
+```
+
+```{r}
+history <- modnn %>% fit(
+  x[-testid,], y[-testid],
+  epochs = 100,
+  batch_size = 32,
+  validation_data = list(x[testid,], y[testid]),
+  callbacks = list(
+    callback_early_stopping(
+      monitor = "val_loss",
+      patience = 50,
+      restore_best_weights = TRUE
+    )
+  )
+)
+```
+
+```{r}
+plot(history)
+```
+
+```{r}
+pred_prob <- predict(modnn, x[testid,])
+
+pred_class <- ifelse(pred_prob > 0.5, 1, 0)
+
+table(
+  Actual = y[testid],
+  Predicted = pred_class
+)
+```
+
+```{r}
+#multi layered network 
+
+modnn2 <- keras_model_sequential () %>%
+  layer_dense (units = 50, activation = "relu",
+  input_shape = ncol (x)) %>%
+  layer_dropout(rate = 0.3) %>%
+  layer_dense(
+    units = 32,activation = "relu") %>%
+  layer_dropout (rate = 0.4) %>%layer_dense( units = 1, activation = "sigmoid")
+
+```
+
+
+
+```{r}
+modnn2 %>% compile(
+  loss = "binary_crossentropy",
+  optimizer = optimizer_rmsprop(),
+  metrics = c("accuracy")
+)
+```
+
+```{r}
+summary(modnn2)
+```
+
+
+```{r}
+history2 <- modnn2 %>% fit(
+  x[-testid,], y[-testid],
+  epochs = 100,
+  batch_size = 32,
+  validation_data = list(
+    x[testid,],
+    y[testid]
+  ),
+  callbacks = list(
+    callback_early_stopping(
+      monitor = "val_loss",
+      patience = 50,
+      restore_best_weights = TRUE
+    )
+  )
+)
+
+plot(history2)
+```
+
+
+```{r}
+pred_prob2 <- predict(modnn2, x[testid,])
+
+pred_class2 <- ifelse(pred_prob2 > 0.5, 1, 0)
+
+table(
+  Actual = y[testid],
+  Predicted = pred_class2
+)
+```
+
