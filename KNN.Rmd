@@ -21,12 +21,13 @@ sum(is.na(books_num))
 ```
 
 ```{r}
+set.seed(2)
 x = model.matrix(bestseller ~ ., books_num)[, -1] # creates a model with all factors
 y = books_num$bestseller # stores the response variables for the model
 y <- as.factor(y)
 
 # splits data into testing and training data
-train = sample(1:nrow(x), 0.8 * nrow(x)) 
+train = sample(1:nrow(x), 0.7 * nrow(x)) 
 test = setdiff(1:nrow(x), train)
 x.train <- x[train, ]
 x.test  <- x[-train, ]
@@ -45,6 +46,36 @@ knn.pred=knn(x.train,x.test,y.train,k=1)
 table(Predicted = knn.pred,
       Actual = y.test)
 mean(knn.pred == y.test)
+```
+```{r}
+# Create confusion matrix
+conf_matrix <- as.data.frame(
+  table(
+    Actual = y.test,
+    Predicted = knn.pred
+  )
+)
+
+# Plot confusion matrix
+ggplot(conf_matrix,
+       aes(x = Predicted, y = Actual, fill = Freq)) +
+  geom_tile(colour = "white", linewidth = 1) +
+  geom_text(aes(label = Freq),
+            size = 6,
+            colour = "black") +
+  scale_fill_gradient(
+    low = "lightblue",
+    high = "steelblue4"
+  ) +
+  labs(
+    title = "KNN Confusion Matrix",
+    subtitle = paste("Bestseller Classification - K = 1"),
+    x = "Predicted Classification",
+    y = "Actual Classification",
+    fill = "Number of Books"
+  ) +
+  coord_equal() +
+  theme_minimal(base_size = 13)
 ```
 ```{r}
 knn.pred=knn(x.train,x.test,y.train,k=3)
