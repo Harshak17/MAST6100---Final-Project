@@ -40,11 +40,60 @@ plot(sample_hc.single,,main="Single Linkage ", xlab="", sub="" )
 ```{r}
 # Divide the hierarchical clustering into two clusters
 hc.clusters.single <- cutree(hc.single, k = 2)
-# Compare cluster membership with the actual bestseller labels
-table(hc.clusters.single, original_books$bestseller)
+
 ```
 
+
 ```{r}
+# Perform PCA on the scaled numerical predictors
+pr.out = prcomp(books)
+
+# Plot observations using the first two principal components
+plot(pr.out$x[,1:2], col = hc.clusters.single, pch = 19,
+xlab = "Principal Component 1",
+ylab = "Principal Component 2",
+main = "PCA Plot of Sinigle Linkage Clusters"
+)
+
+
+
+```
+
+
+```{r}
+pr.var = pr.out$sdev^2
+pve = pr.var/sum(pr.var)
+```
+
+
+
+```{r}
+# Plot the variance explained by each component
+plot(
+  pve,
+  type = "b",
+  xlab = "Principal Component",
+  ylab = "Proportion of Variance Explained",
+  main = "PCA Variance Explained"
+)
+
+# Plot cumulative variance explained
+plot(
+  cumsum(pve),
+  type = "b",
+  xlab = "Principal Component",
+  ylab = "Cumulative Proportion of Variance Explained",
+  main = "Cumulative PCA Variance Explained"
+)
+```
+
+
+
+```{r}
+
+# Compare cluster membership with the actual bestseller labels
+table(hc.clusters.single, original_books$bestseller)
+
 # Calculate the percentage of bestsellers and non-bestsellers within each cluster
 prop.table(
   table(hc.clusters.single, original_books$bestseller),
