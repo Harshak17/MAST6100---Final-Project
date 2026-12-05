@@ -23,7 +23,14 @@ books$bestseller <- as.factor(books$bestseller)
 ```{r}
 library(e1071)
 
-svmfit <- svm(bestseller ~ .,data = books,kernel = "radial",gamma = 1,cost = 1
+set.seed(1)
+
+train <- sample(
+  nrow(books),
+  6400
+)
+
+svmfit <- svm(bestseller ~ .,data = books[train, ],kernel = "radial",gamma = 1,cost = 1
 )
 
 summary(svmfit)
@@ -31,19 +38,51 @@ summary(svmfit)
 
 
 
+
 ```{r}
-pred <- predict(
-  svmfit,
-  books
+set.seed(1)
+
+
+tune.out <- tune(
+  svm,
+  bestseller ~ .,
+  data = books[train, ],
+  kernel = "radial",
+  ranges = list(
+    cost = c(1, 10),
+    gamma = c(0.1, 1)
+  )
 )
 
-table(
-  Predicted = pred,
-  Actual = books$bestseller
-)
+summary(tune.out)
+
+bestmod <- tune.out$best.model
+
+summary(bestmod)
 ```
 
 
 
+```{r}
+pred <- predict(
+  bestmod,
+  newdata = books[-train, ]
+)
+
+table(
+  Predicted = pred,
+   Actual = books[-train, "bestseller"]
+)
+```
+
+
+```{r}
+table(books$bestseller)
+prop.table(table(books$bestseller))
+```
+
+```{r}
+mean(pred == books[-train, "bestseller"])
+```
 
 
