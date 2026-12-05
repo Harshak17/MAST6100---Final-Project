@@ -13,6 +13,10 @@ original_books <- read.csv("book_bestsellers.csv", header = T) # importing the d
 books <- subset(original_books, select = -c(book_id,title,genre,publisher_type,format,copies_sold_k,goodreads_ratings_k, avg_rating))
 
 
+books$bestseller <- as.factor(books$bestseller)
+
+
+
 ```
 
 
@@ -24,4 +28,22 @@ svmfit <- svm(bestseller ~ .,data = books,kernel = "radial",gamma = 1,cost = 1
 
 summary(svmfit)
 ```
+
+
+
+```{r}
+pred <- predict(
+  svmfit,
+  books
+)
+
+table(
+  Predicted = pred,
+  Actual = books$bestseller
+)
+```
+
+
+
+
 
