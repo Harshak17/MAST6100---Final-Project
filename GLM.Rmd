@@ -49,10 +49,36 @@ for (var in names(numeric_books)[names(numeric_books) != "bestseller"]) {
 ```
 
 ```{r}
+numeric_books = books
+
+numeric_books$book_id <- NULL
+numeric_books$title <- NULL
+numeric_books$copies_sold_k <- NULL # remove copies sold as that is what classifies an item as being a best seller, the amount of copies sold. want to look at other factors
+numeric_books$goodreads_ratings_k <- NULL
+numeric_books$avg_rating <- NULL # removed as they are post sales outcomes
+
+set.seed(123)
+
+# Splitting data into training and testing
+train_idx  <- sample(seq_len(nrow(numeric_books)), size = 0.8 * nrow(numeric_books))
+train_data <- numeric_books[train_idx, ]
+test_data  <- numeric_books[-train_idx, ]
+
 model <- glm(
   bestseller ~ .,
   family = binomial,
-  data = numeric_books
+  data = train_data
+)
+#full logistic model with all factors
+summary(model) # summary of the model
+exp(coef(model)) # odds values
+```
+
+```{r}
+model <- glm(
+  bestseller ~ .,
+  family = binomial,
+  data = train_data
 )
 #full logistic model with all factors
 summary(model) # summary of the model
@@ -71,7 +97,6 @@ exp(coef(best_model)) # odds values
 ```
 ```{r}
 hnp(best_model)
-
 ```
 ```{r}
 summary(best_model)
@@ -158,7 +183,7 @@ legend("topleft",
        legend = colnames(x),         
        col = 1:ncol(x),              
        lty = 1,                      
-       cex = 0.5,                    
+       cex = 0.4,                    
        bg = "white")
 
 #Ridge Cross-Validation Plot
@@ -173,7 +198,7 @@ legend("topleft",
        legend = colnames(x),         
        col = 1:ncol(x),              
        lty = 1,                      
-       cex = 0.5,                    
+       cex = 0.4,                    
        bg = "white")
 
 #LASSO Cross-Validation Plot
@@ -185,11 +210,6 @@ bestlam.lasso = cv.lasso$lambda.min
 Best Model
 ```{r}
 set.seed(123)
-
-# Splitting data into training and testing
-train_idx  <- sample(seq_len(nrow(numeric_books)), size = 0.8 * nrow(numeric_books))
-train_data <- numeric_books[train_idx, ]
-test_data  <- numeric_books[-train_idx, ]
 
 # Fit the chosen model on training data
 train_model <- glm(formula(best_model), data = train_data, family = binomial)
