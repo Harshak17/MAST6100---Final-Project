@@ -59,18 +59,18 @@ cv.books <- cv.tree(
 )
 
 cv.books
+
 ```
 ```{r}
 plot(tree.books, type = "uniform")
 text(tree.books, pretty = 0, cex = 0.8)
 ```
 ```{r}
-par(mfrow=c(1,2))
+par(mfrow=c(1,1))
 plot(cv.books$size,cv.books$dev,type="b")
-plot(cv.books$k,cv.books$dev,type="b")
 ```
 ```{r}
-prune.books=prune.misclass(tree.books,best=5)
+prune.books=prune.misclass(tree.books,best=3)
 
 plot(prune.books, type = "uniform")
 text(prune.books,pretty=0)
@@ -194,6 +194,22 @@ for(thresh in c(0.3, 0.35,0.4,0.45, 0.5, 0.55,0.6)) {
   cat("Threshold =", thresh,
       " Accuracy =", round(acc, 6), "\n")
 }
+```
+```{r}
+plot(rf.books)
+```
+
+```{r}
+results <- data.frame(
+  Model = c("Tree","Pruned Tree","Random Forest"),
+  Accuracy = c(
+    mean(tree.pred == books.test$bestseller),
+    mean(prunetree.pred == books.test$bestseller),
+    mean(yhat.rf == books.test$bestseller)
+  )
+)
+
+results
 ```
 
 
