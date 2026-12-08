@@ -9,20 +9,78 @@ books <- read.csv("book_bestsellers.csv", header = T) # Importing the data set a
 names(books) # variable names
 ```
 ```{r}
-books_num <- books[, sapply(books, is.numeric)]
-sum(is.na(books_num))
-
-books_x <- subset(books_num, select = -bestseller-copies_sold_k-avg_rating-goodreads_ratings_k)
-
+books_x = books[sapply(books, is.numeric)]
+books_x$copies_sold_k <- NULL # remove copies sold as that is what classifies an item as being a best seller, the amount of copies sold. want to look at other factors
+books_x$goodreads_ratings_k <- NULL
+books_x$avg_rating <- NULL # removed as they are post sales outcomes
+books_x$bestseller <- NULL # removed as they are post sales outcomes
+names(books_x)
+sapply(books_x, class)
 set.seed(1)
 km.out <- kmeans(scale(books_x), centers = 2, nstart = 20)
 ```
 
 ```{r}
-km.out
+km.out$size
+km.out$withinss
+km.out$betweenss / km.out$totss * 100
 ```
 ```{r}
 table(km.out$cluster, books$bestseller)
+```
+```{r}
+books_y=books_x
+books_y$cluster <- factor(km.out$cluster)
+aggregate(. ~ cluster,
+          data = books_y,
+          mean)
+```
+```{r}
+table(km.out$cluster, books$is_series)
+```
+
+```{r}
+set.seed(2)
+km.out <- kmeans(scale(books_x), centers = 2, nstart = 20)
+table(km.out$cluster, books$bestseller)
+
+```
+```{r}
+set.seed(3)
+km.out <- kmeans(scale(books_x), centers = 2, nstart = 20)
+table(km.out$cluster, books$bestseller)
+```
+```{r}
+set.seed(4)
+km.out <- kmeans(scale(books_x), centers = 2, nstart = 20)
+table(km.out$cluster, books$bestseller)
+```
+```{r}
+set.seed(5)
+km.out <- kmeans(scale(books_x), centers = 2, nstart = 20)
+table(km.out$cluster, books$bestseller)
+```
+```{r}
+books_x$is_series <- NULL # removed as they skewing outcome
+#books_x$series_book_number <- NULL
+names(books_x)
+set.seed(1)
+km.out <- kmeans(scale(books_x), centers = 2, nstart = 20)
+```
+```{r}
+km.out$size
+km.out$withinss
+km.out$betweenss / km.out$totss * 100
+```
+```{r}
+table(km.out$cluster, books$bestseller)
+```
+```{r}
+books_y=books_x
+books_y$cluster <- factor(km.out$cluster)
+aggregate(. ~ cluster,
+          data = books_y,
+          mean)
 ```
 
 ```{r}
@@ -41,7 +99,30 @@ km.out <- kmeans(scale(books_x), centers = 2, nstart = 20)
 table(km.out$cluster, books$bestseller)
 ```
 ```{r}
-set.seed(5)
-km.out <- kmeans(scale(books_x), centers = 2, nstart = 20)
-table(km.out$cluster, books$bestseller)
+scaled_books <- as.data.frame(scale(books_x))
+scaled_books$cluster <- factor(km.out$cluster)
+
+aggregate(. ~ cluster,
+          data = scaled_books,
+          mean)
 ```
+```{r}
+means <- aggregate(. ~ cluster,
+                   data = scaled_books,
+                   mean)
+
+diffs <- abs(means[1,-1] - means[2,-1])
+
+sort(unlist(diffs), decreasing = TRUE)
+```
+```{r}
+importance <- data.frame(
+  Variable = names(diffs),
+  Difference = as.numeric(diffs)
+)
+
+importance <- importance[order(-importance$Difference), ]
+
+importance
+```
+
