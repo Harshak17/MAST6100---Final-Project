@@ -1,5 +1,5 @@
 ---
-title: "Hierachical clustering - Centroid Linkage"
+title: "Hierachical clustering - Ward's Method"
 output: html_notebook
 ---
 ```{r}
@@ -16,7 +16,7 @@ books<- scale(books)
 
 
 ```{r}
-# Apply centroid  linkage hierarchical clustering
+# Apply Ward's Method hierarchical clustering
 
 hc.ward = hclust(dist(books), method = "ward.D")
 ```
@@ -54,7 +54,7 @@ pr.out = prcomp(books)
 plot(pr.out$x[,1:2], col = hc.clusters.ward, pch = 19,
 xlab = "Principal Component 1",
 ylab = "Principal Component 2",
-main = "PCA Plot of Centroid Linkage Clusters"
+main = "PCA Plot of Ward's method  Clusters"
 )
 
 
