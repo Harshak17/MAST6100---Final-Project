@@ -14,15 +14,16 @@ books <- read.csv("book_bestsellers.csv", header = T) # Importing the data set a
 names(books) # variable names
 ```
 ```{r}
-books_num <- books[, sapply(books, is.numeric)]
-
-books_num <- subset(books_num, select = -copies_sold_k-avg_rating-goodreads_ratings_k)
-sum(is.na(books_num))
+numeric_books = books[sapply(books, is.numeric)]
+numeric_books$copies_sold_k <- NULL # remove copies sold as that is what classifies an item as being a best seller, the amount of copies sold. want to look at other factors
+numeric_books$goodreads_ratings_k <- NULL
+numeric_books$avg_rating <- NULL # removed as they are post sales outcomes
+names(numeric_books)
 ```
 
 ```{r}
 set.seed(2)
-x = model.matrix(bestseller ~ ., books_num)[, -1] # creates a model with all factors
+x = model.matrix(bestseller ~ ., numeric_books)[, -1] # creates a model with all factors
 y = books_num$bestseller # stores the response variables for the model
 y <- as.factor(y)
 
@@ -187,45 +188,6 @@ ggplot(importance_df,
   theme_minimal(base_size = 12)
 ```
 ```{r}
-# Find top 3 contributors to each component
-top_pc1 <- names(sort(
-  abs(pca$rotation[, 1]),
-  decreasing = TRUE
-))[1:3]
-
-top_pc2 <- names(sort(
-  abs(pca$rotation[, 2]),
-  decreasing = TRUE
-))[1:3]
-
-# Create axis labels
-pc1_label <- paste("PC1:", paste(top_pc1, collapse = ", "))
-pc2_label <- paste("PC2:", paste(top_pc2, collapse = ", "))
-
-# Plot
-pca_df <- data.frame(
-  PC1 = pca$x[, 1],
-  PC2 = pca$x[, 2],
-  Bestseller = y.train
-)
-
-ggplot(pca_df,
-       aes(x = PC1, y = PC2, colour = Bestseller)) +
-  geom_point(size = 2.5, alpha = 0.8) +
-  labs(
-    title = "PCA of Book Bestseller Characteristics",
-    x = pc1_label,
-    y = pc2_label,
-    colour = "Bestseller",
-  ) +
-  theme_minimal(base_size = 13) + 
-  theme(
-      axis.title.x = element_text(size = 10),
-      axis.title.y = element_text(size = 10)
-    )
-```
-
-```{r}
 library(factoextra)
 library(ggplot2)
 
@@ -292,6 +254,43 @@ fviz_pca_biplot(
     panel.grid.minor = element_blank()
   )+ coord_cartesian(xlim = c(-10, 5))
 ```
+```{r}
+# Find top 3 contributors to each component
+top_pc1 <- names(sort(
+  abs(pca$rotation[, 1]),
+  decreasing = TRUE
+))[1:3]
 
+top_pc2 <- names(sort(
+  abs(pca$rotation[, 2]),
+  decreasing = TRUE
+))[1:3]
+
+# Create axis labels
+pc1_label <- paste("PC1:", paste(top_pc1, collapse = ", "))
+pc2_label <- paste("PC2:", paste(top_pc2, collapse = ", "))
+
+# Plot
+pca_df <- data.frame(
+  PC1 = pca$x[, 1],
+  PC2 = pca$x[, 2],
+  Bestseller = y.train
+)
+
+ggplot(pca_df,
+       aes(x = PC1, y = PC2, colour = Bestseller)) +
+  geom_point(size = 2.5, alpha = 0.8) +
+  labs(
+    title = "PCA of Book Bestseller Characteristics",
+    x = pc1_label,
+    y = pc2_label,
+    colour = "Bestseller",
+  ) +
+  theme_minimal(base_size = 13) + 
+  theme(
+      axis.title.x = element_text(size = 10),
+      axis.title.y = element_text(size = 10)
+    )
+```
 
 
