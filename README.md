@@ -7,9 +7,12 @@ This project explores the use of statistical and machine learning techniques to 
 ## Methods
 
 - Generalised Linear Model (GLM)
-- Decision Trees
+- Classification Trees
+- Random Forest
 - K-Nearest Neighbours (KNN)
 - Deep Learning
+  - Single Layer Network
+  - Multi Layer Network
 - Hierarchical Clustering
   - Single Linkage
   - Complete Linkage
@@ -17,3 +20,6 @@ This project explores the use of statistical and machine learning techniques to 
   - Centroid Linkage
   - Ward's Method
 - K-means Clustering
+- Simple Vector Machine (SVM)
+- Naïve Bayes
+
