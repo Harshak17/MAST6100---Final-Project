@@ -16,7 +16,7 @@ books<- scale(books)
 
 
 ```{r}
-# Apply Ward's Method hierarchical clustering
+# Apply Ward's Method  linkage hierarchical clustering
 
 hc.ward = hclust(dist(books), method = "ward.D")
 ```
@@ -31,7 +31,7 @@ plot(hc.ward,,main="Ward.D Linkage ", xlab="", sub="" )
 # Select a random sample of 30 observations to produce a clearer dendrogram
 set.seed(100)
 sample_data <- books[sample(nrow(books),30),]
-# Apply complete linkage clustering to the sample and plot the dendrogram
+# Apply Ward's Method linkage clustering to the sample and plot the dendrogram
 sample_hc.ward = hclust(dist(sample_data), method = "ward.D")
 plot(sample_hc.ward,,main="ward.D Linkage ", xlab="", sub="" )
 ```
@@ -54,7 +54,7 @@ pr.out = prcomp(books)
 plot(pr.out$x[,1:2], col = hc.clusters.ward, pch = 19,
 xlab = "Principal Component 1",
 ylab = "Principal Component 2",
-main = "PCA Plot of Ward's method  Clusters"
+main = "PCA Plot of Ward's Method Linkage Clusters"
 )
 
 

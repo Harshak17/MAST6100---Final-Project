@@ -150,6 +150,7 @@ plot(history2)
 ```
 
 
+
 ```{r}
 pred_prob2 <- predict(modnn2, x[testid,])
 
@@ -160,4 +161,3 @@ table(
   Predicted = pred_class2
 )
 ```
-
