@@ -15,4 +15,5 @@ This project explores the use of statistical and machine learning techniques to 
   - Complete Linkage
   - Average Linkage
   - Centroid Linkage
+  - Ward's Method
 - K-means Clustering
