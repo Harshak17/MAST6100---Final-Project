@@ -20,6 +20,6 @@ This project explores the use of statistical and machine learning techniques to 
   - Centroid Linkage
   - Ward's Method
 - K-means Clustering
-- Simple Vector Machine (SVM)
+- Support Vector Machine (SVM)
 - Naïve Bayes
 
