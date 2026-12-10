@@ -1,5 +1,5 @@
 ---
-title: "Simple Vector Machine"
+title: "Support Vector Machine"
 output: html_notebook
 ---
 
