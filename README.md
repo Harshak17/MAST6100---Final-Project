@@ -34,15 +34,25 @@ The dataset contains 8000 observations with 10% classified as bestsellers and 90
 The project was developed in R and requires the following packages:
 
 library(ISLR2)
+
 library(glmnet)
+
 library(e1071)
+
 library(randomForest)
+
 library(class)
+
 library(keras3)
+
 library(tree)
+
 library(MASS)
+
 library(hnp)
+
 library(caret)
+
 library(ggplot2)
 
 
